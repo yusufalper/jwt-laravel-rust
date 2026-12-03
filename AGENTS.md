@@ -23,7 +23,7 @@ A JWT authentication guard for Laravel for Rust (crate `jwt-laravel-rust`, libra
 - Format: `cargo fmt --all`
 - Docs: `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features`
 - Coverage: `cargo llvm-cov --workspace --all-features --fail-under-lines 90`
-- Mutants: `cargo mutants --package jwt-laravel-rust --timeout 300`
+- Mutants: `cargo mutants --package jwt-laravel-rust --timeout 300` (equivalent mutants are excluded in `.cargo/mutants.toml`, each with its reason)
 - Dependencies: `cargo deny check`
 
 ## Conventions

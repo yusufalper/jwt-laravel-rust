@@ -1,0 +1,5 @@
+# Equivalent mutants: replacing the body gives the same result.
+exclude_re = [
+    # The default custom claims are already `Map::new()`, which is `Default::default()`.
+    'replace JwtSubject::jwt_custom_claims -> Map<String, Value> with Default::default\(\)',
+]

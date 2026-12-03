@@ -21,7 +21,7 @@ documentation = "https://docs.rs/jwt-laravel-rust"
 readme = "README.md"
 keywords = ["laravel", "jwt", "authentication", "token", "guard"]
 categories = ["authentication", "web-programming"]
-exclude = ["examples/", "mutants.out*", ".github/", ".agents/", "mutants.toml", "deny.toml", "AGENTS.md", "CLAUDE.md"]
+exclude = ["examples/", ".cargo/", "mutants.out*", ".github/", ".agents/", "deny.toml", "AGENTS.md", "CLAUDE.md"]
 
 [lib]
 name = "laravel_jwt"
