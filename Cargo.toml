@@ -1,0 +1,44 @@
+[workspace]
+members = [".", "examples/demo"]
+resolver = "3"
+
+# Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[package]
+name = "jwt-laravel-rust"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+description = "JWT authentication guard for Laravel for Rust — a port of tymon/jwt-auth"
+repository = "https://github.com/yusufalper/jwt-laravel-rust"
+documentation = "https://docs.rs/jwt-laravel-rust"
+readme = "README.md"
+keywords = ["laravel", "jwt", "authentication", "token", "guard"]
+categories = ["authentication", "web-programming"]
+exclude = ["examples/", "mutants.out*", ".github/", ".agents/", "mutants.toml", "deny.toml", "AGENTS.md", "CLAUDE.md"]
+
+[lib]
+name = "laravel_jwt"
+
+[dependencies]
+form_urlencoded = "1"
+getrandom = "0.3"
+jsonwebtoken = { version = "12", default-features = false, features = ["use_pem", "rust_crypto"] }
+laravel-rust = { version = "0.1.6", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+thiserror = "2"
+tracing = "0.1"
+
+[dev-dependencies]
+base64 = "0.22"
+laravel-rust = { version = "0.1.6", default-features = false, features = ["database-sqlite"] }
+proptest = "1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
