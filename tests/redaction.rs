@@ -55,7 +55,16 @@ async fn the_secret_never_appears_in_debug_output(app: Application) {
     assert!(!config.contains(SECRET));
 
     let service = format!("{:?}", *jwt(&app).await);
+    assert!(service.starts_with("Jwt { config: JwtConfig {"), "{service}");
+    assert!(service.contains("secret: Some(\"[redacted]\")"), "{service}");
     assert!(!service.contains(SECRET), "{service}");
+
+    let guard = format!("{:?}", *app.resolve::<support::Guard>().await);
+    assert!(
+        guard.starts_with("JwtGuard { jwt: Jwt { config: JwtConfig {"),
+        "{guard}"
+    );
+    assert!(!guard.contains(SECRET), "{guard}");
 }
 
 #[laravel::test]

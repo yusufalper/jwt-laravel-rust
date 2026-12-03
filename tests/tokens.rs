@@ -1,12 +1,14 @@
 mod support;
 
 use laravel::testing::prelude::*;
-use laravel_jwt::JwtError;
+use std::time::Duration;
+
+use laravel_jwt::{JwtError, JwtExt};
 use proptest::prelude::*;
 use proptest::strategy::ValueTree;
 use proptest::test_runner::TestRunner;
 use serde_json::{Map, Value};
-use support::{User, jwt, token_for};
+use support::{User, Users, jwt, token_for};
 
 fn refused(error: laravel::Error) -> JwtError {
     error
@@ -224,6 +226,25 @@ async fn a_refreshed_token_keeps_working_during_the_grace_period(app: Applicatio
         JwtError::Blacklisted
     );
     app.get("/api/me").token(old.as_str()).await.assert_unauthorized();
+
+    Ok(())
+}
+
+fn endless_grace_app() -> Application {
+    support::base()
+        .with_jwt_config::<Users<User>>(|jwt| jwt.blacklist_grace_period = Duration::MAX)
+        .create()
+}
+
+#[laravel::test(app = endless_grace_app)]
+async fn a_grace_period_too_long_for_a_timestamp_never_ends(app: Application) -> laravel::Result<()> {
+    let jwt = jwt(&app).await;
+    let old = token_for(&app, 1).await;
+
+    jwt.refresh(old.as_str()).await?;
+
+    app.travel(59.minutes());
+    jwt.parse(old.as_str()).await?;
 
     Ok(())
 }
