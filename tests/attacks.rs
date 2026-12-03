@@ -205,3 +205,23 @@ async fn a_token_whose_subject_is_not_an_id_is_refused(app: Application) -> lara
 
     Ok(())
 }
+
+fn broken_cache() -> Application {
+    support::configure()
+        .with_envs([
+            ("CACHE_STORE", "database"),
+            ("DB_CONNECTION", "sqlite"),
+            ("DATABASE_URL", "sqlite::memory:"),
+        ])
+        .create()
+}
+
+#[laravel::test(app = broken_cache)]
+async fn a_failing_blacklist_is_a_server_error_not_a_refusal(app: Application) {
+    let token = token_for(&app, 1).await;
+
+    let error = jwt(&app).await.parse(token.as_str()).await.unwrap_err();
+    assert!(error.downcast_ref::<JwtError>().is_none());
+
+    app.get("/api/me").token(token.as_str()).await.assert_server_error();
+}

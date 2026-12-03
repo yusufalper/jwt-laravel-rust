@@ -99,3 +99,19 @@ async fn an_unreadable_env_fails_the_command() {
 
     app_in(&path).command("jwt:secret").await.assert_failed();
 }
+
+#[cfg(unix)]
+#[laravel::test]
+async fn an_env_it_cannot_read_is_left_alone() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let path = scratch("write-only");
+    let env = path.join(".env");
+    std::fs::write(&env, "JWT_SECRET=existing\n").unwrap();
+    std::fs::set_permissions(&env, std::fs::Permissions::from_mode(0o200)).unwrap();
+
+    app_in(&path).command("jwt:secret").await.assert_failed();
+
+    std::fs::set_permissions(&env, std::fs::Permissions::from_mode(0o600)).unwrap();
+    assert_eq!(std::fs::read_to_string(&env).unwrap(), "JWT_SECRET=existing\n");
+}
