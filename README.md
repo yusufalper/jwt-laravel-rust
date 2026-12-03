@@ -50,17 +50,21 @@ Starting from an application created with `laravel new`:
    laravel jwt:secret
    ```
 
-4. Issue tokens and protect routes, in `src/routes/api.rs`:
+4. Issue tokens and protect routes, in `src/routes/api.rs` (the `/version` route and the fallback come with a new
+   application):
 
    ```rust
    use laravel::auth::Authenticate;
    use laravel::model;
    use laravel::prelude::*;
    use laravel_jwt::{Jwt, JwtGuard, Token};
+   use serde_json::json;
 
    use crate::models::User;
 
    pub fn routes(route: &mut Router) {
+       route.get("/version", async || Json(json!({ "laravel": laravel::VERSION })));
+
        route.post("/auth/refresh", async |jwt: Inject<Jwt>, request: Request| -> laravel::Result<Json<Token>> {
            Ok(Json(jwt.refresh(jwt.token(&request)?.as_str()).await?))
        });
@@ -72,6 +76,8 @@ Starting from an application created with `laravel new`:
                Ok(StatusCode::NO_CONTENT)
            });
        });
+
+       route.fallback(async || laravel::abort(404));
    }
    ```
 
@@ -87,13 +93,17 @@ A missing, invalid, expired or blacklisted token on a protected route gets the f
 ### Testing
 
 ```rust
+use app::models::User;
+use laravel::testing::prelude::*;
+use laravel_jwt::Jwt;
+
 #[laravel::test]
 async fn the_profile_needs_a_token(app: Application) {
-    let user = UserFactory::new().create().await;
+    let user = User::factory().create().await.unwrap();
     let token = app.resolve::<Jwt>().await.issue(&user).await.unwrap();
 
-    app.get("/api/me").token(token.as_str()).send().await.assert_ok();
-    app.get("/api/me").send().await.assert_unauthorized();
+    app.get("/api/me").token(token.as_str()).await.assert_ok();
+    app.get("/api/me").await.assert_unauthorized();
 }
 ```
 
